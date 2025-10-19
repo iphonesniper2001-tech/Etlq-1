@@ -1,0 +1,44 @@
+# نظام التشغيل
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# المجلدات المؤقتة
+node_modules/
+.tmp/
+.temp/
+
+# ملفات السجل
+*.log
+logs
+
+# ملفات الإعدادات المحلية
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ملفات المحرر
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ملفات البناء
+dist/
+build/
+out/
+
+# ملفات التغطية
+coverage/
+*.lcov
+
+# ملفات الاعتماد
+package-lock.json
+yarn.lock

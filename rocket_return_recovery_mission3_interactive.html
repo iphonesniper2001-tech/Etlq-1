@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المهمة الثالثة — العودة والاسترجاع التفاعلية الشاملة</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <script src="plotly-2.30.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  <script>
+  // تهيئة MathJax
+  if (window.MathJax && MathJax.Hub) {
+    MathJax.Hub.Config({
+      tex2jax: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+      displayAlign: 'center',
+      "HTML-CSS": { availableFonts: ['TeX'], linebreaks: { automatic: true } },
+      CommonHTML: { linebreaks: { automatic: true } }
+    });
+    MathJax.Hub.Queue(['Typeset', MathJax.Hub]);
+  }
+  </script>
+  <style>
+    :root { --primary:#0d47a1; --secondary:#1976d2; --accent:#01579b; --bg:#f5f5f5; --text:#212121; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:var(--bg); color:var(--text); }
+    header { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:#fff; padding:2rem; text-align:center; }
+    .container { max-width:1300px; }
+    section { background:#fff; border-radius:12px; padding:2rem; margin:2rem 0; box-shadow:0 4px 10px rgba(0,0,0,0.08); }
+    .section-header { border-bottom:2px solid var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; }
+    .control-box { background:#f8f9fa; border:1px solid #e0e0e0; border-radius:8px; padding:1rem; }
+    .chart { width:100%; height:460px; }
+    iframe.scene3d { width:100%; height:560px; border:1px solid #e0e0e0; border-radius:8px; }
+    .equ { direction:ltr; display:block; background:#fff; border:1px solid #eee; border-radius:8px; padding:1rem; margin:.5rem 0; font-size:1.05rem; }
+    mjx-container { font-size: 115%; }
+    .small-muted { font-size:.95rem; color:#616161; }
+    .table thead th { background:#e3f2fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-reply"></i> المهمة الثالثة — العودة والاسترجاع التفاعلية</h1>
+    <p>تحليل المهمة، حلول المعادلات خطوة بخطوة، مسار هبوط تدريجي، منطقة الهبوط، ومشهد ثلاثي الأبعاد</p>
+  </header>
+
+  <div class="container">
+    <!-- تحليل المهمة والهدف -->
+    <section id="mission-analysis">
+      <div class="section-header">
+        <h2><i class="fas fa-clipboard-list"></i> تحليل المهمة والهدف</h2>
+      </div>
+      <p class="small-muted">تهدف هذه الصفحة إلى نمذجة عودة المرحلة المعادة للصاروخ واسترجاعها بأمان من منطقة هبوط محددة بالقرب من منصات GL3، مع توفير معادلات دقيقة وحلول يدوية خطوة بخطوة، ورسومات تفاعلية تُظهر تأثير المعاملات (الكتلة، معامل السحب، زاوية الدخول، الرياح، وحرق الهبوط) على مسار الانحلال والهبوط.</p>
+      <ul>
+        <li>موقع الإطلاق المختار: <strong>ETLAQ Spaceport</strong> (قريب من <strong>GL3</strong>).</li>
+        <li>مرجع المنطقة (1): بيانات مضلع منطقة الهبوط وإحداثيات المركز.</li>
+        <li>مرجع المشهد ثلاثي الأبعاد (2): عرض المسار الهندسي.</li>
+      </ul>
+      <p class="small-muted">لا نعرض أسماء الملفات الخام؛ تُشتق الأرقام من مراجع بيانات المهمة (1) و(2) ومن الحسابات أدناه.</p>
+    </section>
+
+    <!-- عناصر التحكم والمعاملات -->
+    <section id="controls">
+      <div class="section-header">
+        <h2><i class="fas fa-sliders-h"></i> عناصر التحكم بالعودة والهبوط</h2>
+      </div>
+      <p class="small-muted">تُعرض القيم الموصى بها (أفضل) باللون الأحمر اعتمادًا على الحسابات الحالية.</p>
+      <div class="row g-3 control-box">
+        <div class="col-md-3">
+          <label class="form-label">كتلة المرحلة (كغ): <span id="mLabel">25000</span> <span class="badge bg-danger ms-2" id="mReco"></span></label>
+          <input type="range" min="10000" max="60000" step="500" value="25000" class="form-range" id="mInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">C<sub>d</sub>·A (م²): <span id="cdaLabel">6.0</span> <span class="badge bg-danger ms-2" id="cdaReco"></span></label>
+          <input type="range" min="2" max="12" step="0.1" value="6.0" class="form-range" id="cdaInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">زاوية الدخول γ (° من الأفقي): <span id="gammaLabel">10</span> <span class="badge bg-danger ms-2" id="gammaReco"></span></label>
+          <input type="range" min="1" max="25" step="1" value="10" class="form-range" id="gammaInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">سرعة الرياح (م/ث): <span id="windLabel">8</span> <span class="badge bg-danger ms-2" id="windReco"></span></label>
+          <input type="range" min="0" max="30" step="1" value="8" class="form-range" id="windInput" />
+        </div>
+      </div>
+      <div class="row g-3 control-box mt-2">
+        <div class="col-md-3">
+          <label class="form-label">Isp (ثانية): <span id="ispLabel">280</span> <span class="badge bg-danger ms-2" id="ispReco"></span></label>
+          <input type="range" min="240" max="320" step="1" value="280" class="form-range" id="ispInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Δv حرق الدخول (م/ث): <span id="dvELabel">250</span> <span class="badge bg-danger ms-2" id="dvEReco"></span></label>
+          <input type="range" min="100" max="400" step="5" value="250" class="form-range" id="dvEInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Δv حرق الهبوط (م/ث): <span id="dvLLabel">200</span> <span class="badge bg-danger ms-2" id="dvLReco"></span></label>
+          <input type="range" min="100" max="400" step="5" value="200" class="form-range" id="dvLInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">دفع الهبوط T (كـنيوتن): <span id="thrustLabel">800</span> <span class="badge bg-danger ms-2" id="thrustReco"></span></label>
+          <input type="range" min="200" max="1500" step="10" value="800" class="form-range" id="thrustInput" />
+        </div>
+      </div>
+      <div class="row g-3 control-box mt-2">
+        <div class="col-md-4">
+          <label class="form-label">ارتفاع البداية h<sub>0</sub> (م): <span id="h0Label">50000</span> <span class="badge bg-danger ms-2" id="h0Reco"></span></label>
+          <input type="range" min="10000" max="80000" step="1000" value="50000" class="form-range" id="h0Input" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">سرعة البداية V<sub>0</sub> (م/ث): <span id="v0Label">450</span> <span class="badge bg-danger ms-2" id="v0Reco"></span></label>
+          <input type="range" min="100" max="1000" step="10" value="450" class="form-range" id="v0Input" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">ارتفاع المقياس H (م): <span id="HLabel">7200</span> <span class="badge bg-danger ms-2" id="HReco"></span></label>
+          <input type="range" min="6000" max="9000" step="100" value="7200" class="form-range" id="HInput" />
+        </div>
+      </div>
+    </section>
+
+    <!-- حلول المعادلات خطوة بخطوة -->
+    <section id="equations">
+      <div class="section-header">
+        <h2><i class="fas fa-superscript"></i> حلول المعادلات خطوة بخطوة</h2>
+      </div>
+      <p>نستعرض الحلول اليدوية لحرق الدخول وحرق الهبوط باستخدام معادلة تسيولكوفسكي، ثم نربطها بمحدِّد السرعة النهائية قرب السطح لضمان الهبوط الآمن.</p>
+      <p class="small-muted">نطبّق الخطوات العددية المباشرة ونقارن النتائج مع حد السرعة النهائية قرب السطح لضمان الهبوط الآمن، ونُظهر كل خطوة بصياغة LaTeX صحيحة.</p>
+      <div id="stepSolutions" class="equ"></div>
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <table class="table table-sm table-bordered">
+            <thead><tr><th>المقدار</th><th>القيمة</th></tr></thead>
+            <tbody id="burnTable"></tbody>
+          </table>
+        </div>
+        <div class="col-md-6">
+          <div class="equ" id="terminalEq"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- مسار الهبوط التدريجي (انحلال) -->
+    <section id="trajectory-2d">
+      <div class="section-header">
+        <h2><i class="fas fa-route"></i> مسار الهبوط التدريجي (مسار الانحلال)</h2>
+      </div>
+      <div id="plot2dDescent" class="chart"></div>
+      <p class="text-muted">النموذج يعتمد تكاملًا عدديًا مبسّطًا مع كثافة جوية أسية وسحب هوائي، ويضيف انحرافًا أفقيًا بسبب الرياح.</p>
+      <p class="small-muted">يتضمن التكامل تأثير السحب والرياح وزاوية الدخول؛ تُضبط القيم عبر عناصر التحكم ويُظهِر الرسم استجابة فورية.</p>
+    </section>
+
+    <!-- منطقة الهبوط وإحداثيات GPS -->
+    <section id="landing-zone">
+      <div class="section-header">
+        <h2><i class="fas fa-map-marker-alt"></i> منطقة الهبوط وإحداثيات GPS</h2>
+      </div>
+      <div class="row">
+        <div class="col-md-7">
+          <div id="plotLandingZone" class="chart"></div>
+        </div>
+        <div class="col-md-5">
+          <table class="table table-sm table-bordered">
+            <thead><tr><th>الوصف</th><th>القيمة</th></tr></thead>
+            <tbody id="zoneTable"></tbody>
+          </table>
+          <p class="small-muted">يُحسب المركز والمساحة والأبعاد من مضلع منطقة الهبوط (مرجع 1). تُعرض صيغة التحويل الجيوديسي في قسم المعادلات.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- مشهد ثلاثي الأبعاد -->
+    <section id="scene3d">
+      <div class="section-header">
+        <h2><i class="fas fa-cube"></i> المشهد ثلاثي الأبعاد</h2>
+      </div>
+      <iframe class="scene3d" src="launch_scene_3d.html"></iframe>
+      <p class="text-muted">يمكن تدوير/تكبير المشهد داخل الإطار؛ يعكس مسارات هندسية عامة مرتبطة بالمهمة.</p>
+    </section>
+
+    <!-- خطة الاسترجاع -->
+    <section id="recovery-plan">
+      <div class="section-header">
+        <h2><i class="fas fa-warehouse"></i> خطة الاسترجاع الدقيقة بعد الهبوط</h2>
+      </div>
+      <ul>
+        <li>T−30 دقيقة: تحديث رياح السطح والطبقات وتثبيت إهليلج عدم اليقين.</li>
+        <li>T−10 دقائق: تموضع فرق الاسترجاع على أطراف المنطقة وفق الممرات المحددة.</li>
+        <li>الهبوط (TD): تأمين المحرك/الصمامات، تفعيل Beacon GPS، فحص حراري سريع.</li>
+        <li>+5 دقائق: تثبيت نقاط الرفع وقياس غازات/وقود متبقّي.</li>
+        <li>+15–30 دقيقة: نقل إلى ساحة GL3 عبر الممر الجنوبي/الشمالي حسب الرياح.</li>
+        <li>اتصالات: VHF أساسي + UHF احتياطي؛ تنسيق مع برج ETLAQ.</li>
+        <li>السلامة: محيط أمان 300 م حتى تأكيد الخلو من الوقود والتسخين.</li>
+      </ul>
+    </section>
+  </div>
+
+<script>
+// ثوابت ومراجع
+const g0 = 9.80665; // m/s^2
+const rho0 = 1.225; // kg/m^3
+const R_earth_km = 6371.0;
+
+// نقاط GL
+const GL1 = {lat:18.780008, lon:56.825083};
+const GL2 = {lat:18.776946, lon:56.811551};
+const GL3 = {lat:18.759566, lon:56.795909};
+
+function rad(d){ return d*Math.PI/180; }
+function deg(r){ return r*180/Math.PI; }
+
+function updateLabels(){
+  ['m','cda','gamma','wind','isp','dvE','dvL','thrust','h0','v0','H'].forEach(k=>{
+    const elVal = document.getElementById(k+'Input').value;
+    document.getElementById(k+'Label').textContent = elVal;
+  });
+}
+
+function tsiolkovskySteps(isp, dv){
+  const ve = isp * g0; // m/s
+  const massRatio = Math.exp(dv/ve);
+  const fuelFrac = 1 - (1/massRatio);
+  return { ve, massRatio, fuelFrac };
+}
+
+function buildStepSolutions(){
+  const isp = Number(document.getElementById('ispInput').value);
+  const dvE = Number(document.getElementById('dvEInput').value);
+  const dvL = Number(document.getElementById('dvLInput').value);
+  const sE = tsiolkovskySteps(isp, dvE);
+  const sL = tsiolkovskySteps(isp, dvL);
+  const latex = `
+  $$
+  \\begin{aligned}
+  \\textbf{حرق الدخول}\\;(&\\Delta v_E = ${dvE}\\,\\text{m/s},\\; I_{sp}=${isp}\\,\\text{s})\\\\
+  v_e &= I_{sp}\\,g_0 = ${isp}\\times ${g0.toFixed(3)} = ${sE.ve.toFixed(1)}\\,\\text{m/s}\\\\
+  \\frac{m_0}{m_f} &= e^{\\Delta v_E / v_e} = e^{ ${dvE} / ${sE.ve.toFixed(1)} } = ${sE.massRatio.toFixed(3)}\\\\
+  \\Rightarrow \\text{نسبة الوقود} &= 1 - \\frac{1}{${sE.massRatio.toFixed(3)}} = ${(sE.fuelFrac*100).toFixed(2)}\\,\\%
+  \\end{aligned}
+  $$
+  $$
+  \\begin{aligned}
+  \\textbf{حرق الهبوط}\\;(&\\Delta v_L = ${dvL}\\,\\text{m/s},\\; I_{sp}=${isp}\\,\\text{s})\\\\
+  v_e &= ${sL.ve.toFixed(1)}\\,\\text{m/s},\\quad \\frac{m_0}{m_f} = ${sL.massRatio.toFixed(3)},\\quad \\text{نسبة الوقود} = ${(sL.fuelFrac*100).toFixed(2)}\\,\\%
+  \\end{aligned}
+  $$
+  $$
+  \\textbf{إجمالاً (مرجعي):}\\;\\text{وقود تقريبي} \\approx ${( (sE.fuelFrac+sL.fuelFrac)*100 ).toFixed(2)}\\,\\%\\;\\text{من كتلة الهبوط}.
+  $$
+  `;
+  document.getElementById('stepSolutions').innerHTML = latex;
+  if (window.MathJax && MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, 'stepSolutions']);
+
+  // جدول الملخص
+  const rows = [
+    ['v_e (م/ث)', sE.ve.toFixed(1)],
+    ['m0/mf — الدخول', sE.massRatio.toFixed(3)],
+    ['نسبة الوقود — الدخول', (sE.fuelFrac*100).toFixed(2)+'%'],
+    ['m0/mf — الهبوط', sL.massRatio.toFixed(3)],
+    ['نسبة الوقود — الهبوط', (sL.fuelFrac*100).toFixed(2)+'%'],
+    ['الوقود الكلي التقريبي', ((sE.fuelFrac+sL.fuelFrac)*100).toFixed(2)+'%']
+  ];
+  document.getElementById('burnTable').innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+  // السرعة النهائية قرب السطح
+  const m = Number(document.getElementById('mInput').value);
+  const cda = Number(document.getElementById('cdaInput').value);
+  const vT = Math.sqrt( (2*m*g0) / (rho0*cda) );
+  const vTLatex = `v_{\\text{terminal}} \\approx \\sqrt{\\frac{2 m g}{\\rho_0 C_d A}} = \\sqrt{ \\frac{2\\times${m}\\times${g0.toFixed(3)}}{${rho0}\\times${cda}} } = ${vT.toFixed(1)}\\,\\text{m/s}`;
+  document.getElementById('terminalEq').innerHTML = `$$ ${vTLatex} $$`;
+  if (window.MathJax && MathJax.Hub) MathJax.Hub.Queue(['Typeset', MathJax.Hub, 'terminalEq']);
+}
+
+// إبراز القيم الموصى بها بالأحمر
+function setReco(id, val){ const el = document.getElementById(id); if(el){ el.textContent = 'أفضل: '+val; } }
+function computeRecommendations(){
+  const m = Number(document.getElementById('mInput').value);
+  const cda = Number(document.getElementById('cdaInput').value);
+  const v0 = Number(document.getElementById('v0Input').value);
+  const vT = Math.sqrt( (2*m*g0) / (rho0*cda) );
+  const cdaTargetFor200 = (2*m*g0)/(rho0*200*200);
+  const dvLRec = Math.round(Math.min(400, vT*0.4));
+  const dvERec = 250;
+  const gammaRec = 10;
+  const thrustRec_kN = Math.round((m*g0 + 0.5*rho0*cda*v0*v0)/1000);
+  const h0Rec = 50000;
+  const v0Rec = Math.round(vT*0.7);
+  const HRec = 7200;
+
+  setReco('mReco', m);
+  setReco('cdaReco', cdaTargetFor200.toFixed(1));
+  setReco('gammaReco', gammaRec);
+  setReco('windReco', document.getElementById('windInput').value);
+  setReco('ispReco', document.getElementById('ispInput').value);
+  setReco('dvEReco', dvERec);
+  setReco('dvLReco', dvLRec);
+  setReco('thrustReco', thrustRec_kN);
+  setReco('h0Reco', h0Rec);
+  setReco('v0Reco', v0Rec);
+  setReco('HReco', HRec);
+}
+
+function descentSim(){
+  const m = Number(document.getElementById('mInput').value);
+  const cda = Number(document.getElementById('cdaInput').value);
+  const gammaDeg = Number(document.getElementById('gammaInput').value); // من الأفقي
+  const wind = Number(document.getElementById('windInput').value); // m/s
+  const thrust_kN = Number(document.getElementById('thrustInput').value);
+  const thrust = thrust_kN * 1000; // N
+  const h0 = Number(document.getElementById('h0Input').value); // m
+  const v0 = Number(document.getElementById('v0Input').value); // m/s (موجب للأسفل)
+  const H = Number(document.getElementById('HInput').value);
+
+  const dt = 0.25; // s
+  let h = h0;
+  let v = v0; // موجب للأسفل
+  let x = 0; // انحراف أفقي (م)
+  const xArr = [], hArr = [];
+
+  for (let t=0; t<1200; t+=dt){
+    const rho = rho0 * Math.exp(-h/H);
+    const D = 0.5 * rho * cda * v*v; // N
+    const T = (h<1500) ? thrust : 0; // حرق الهبوط فقط قرب السطح
+    const a = g0 + (D/m) - (T/m); // m/s^2 (اتجاه لأسفل موجب)
+    v = Math.max(0, v + a*dt); // لا نسمح بقيم سالبة (توقف)
+    h = Math.max(0, h - v*dt*Math.sin(rad(gammaDeg))); // مركبة عمودية من السرعة
+    x += wind * dt + v*dt*Math.cos(rad(gammaDeg)); // انجراف ريحي + مركبة أفقية (تقريب)
+
+    xArr.push(x/1000); // كم
+    hArr.push(h/1000); // كم
+    if(h<=0) break;
+  }
+
+  Plotly.newPlot('plot2dDescent', [{
+    x: xArr,
+    y: hArr,
+    mode: 'lines', line: { color: '#1f77b4', width: 3 }, name: 'مسار الهبوط'
+  }], {
+    title: 'الارتفاع مقابل الانحراف الأفقي — نموذج هبوط تدريجي',
+    xaxis: { title: 'أفقي (كم)' },
+    yaxis: { title: 'ارتفاع (كم)', rangemode:'tozero' },
+    margin: { l:50, r:10, t:40, b:40 }
+  }, {displaylogo:false});
+}
+
+async function loadLandingZone(){
+  try{
+    const res = await fetch('landing_zones.geojson');
+    if(!res.ok) throw new Error('geojson not found');
+    const gj = await res.json();
+    const coords = gj.features[0].geometry.coordinates[0]; // [ [lon,lat], ... ]
+    const lons = coords.map(c=>c[0]);
+    const lats = coords.map(c=>c[1]);
+
+    // المركز
+    const lat_c = (Math.min(...lats)+Math.max(...lats))/2;
+    const lon_c = (Math.min(...lons)+Math.max(...lons))/2;
+
+    // أبعاد تقريبية
+    const dlon = (Math.max(...lons)-Math.min(...lons));
+    const dlat = (Math.max(...lats)-Math.min(...lats));
+    const width_km = R_earth_km*Math.cos(rad(lat_c))*(dlon*Math.PI/180);
+    const height_km = R_earth_km*(dlat*Math.PI/180);
+    const area_km2 = width_km*height_km;
+
+    Plotly.newPlot('plotLandingZone', [
+      { x: lons, y: lats, mode:'lines+markers', name:'منطقة الهبوط', line:{color:'#2e7d32'}, marker:{color:'#2e7d32', size:6} },
+      { x: [lon_c], y: [lat_c], mode:'markers', name:'المركز', marker:{color:'#c62828', size:10} },
+      { x: [GL1.lon,GL2.lon,GL3.lon], y:[GL1.lat,GL2.lat,GL3.lat], mode:'markers', name:'GL1/GL2/GL3', marker:{color:'#1976d2', size:8} }
+    ], {
+      title:'إسقاط مضلع منطقة الهبوط (lon, lat)', xaxis:{title:'خط الطول (°)'}, yaxis:{title:'خط العرض (°)'}, margin:{t:40}
+    }, {displaylogo:false});
+
+    const zoneRows = [
+      ['المركز (Lat)', lat_c.toFixed(4)],
+      ['المركز (Lon)', lon_c.toFixed(4)],
+      ['العرض شرق-غرب (كم)', width_km.toFixed(2)],
+      ['الارتفاع شمال-جنوب (كم)', height_km.toFixed(2)],
+      ['المساحة (كم²)', area_km2.toFixed(1)],
+    ];
+    document.getElementById('zoneTable').innerHTML = zoneRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  }catch(err){
+    document.getElementById('plotLandingZone').innerHTML = '<div class="alert alert-warning">تعذّر تحميل منطقة الهبوط: '+err.message+'</div>';
+  }
+}
+
+function bindControls(){
+  ['m','cda','gamma','wind','isp','dvE','dvL','thrust','h0','v0','H'].forEach(k=>{
+    document.getElementById(k+'Input').addEventListener('input', ()=>{ updateLabels(); buildStepSolutions(); descentSim(); computeRecommendations(); });
+  });
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  updateLabels();
+  buildStepSolutions();
+  descentSim();
+  loadLandingZone();
+  bindControls();
+  computeRecommendations();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحليل علمي شامل لتكوين الصواريخ - ETLAQ Spaceport</title>
+    <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0d47a1;
+            --secondary-color: #1976d2;
+            --accent-color: #01579b;
+            --background-color: #f5f5f5;
+            --text-color: #212121;
+            --success-color: #2e7d32;
+            --warning-color: #ef6c00;
+            --danger-color: #c62828;
+            --light-accent: #e3f2fd;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+            opacity: 0.3;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        .mission-details {
+            margin-top: 1rem;
+            position: relative;
+        }
+        
+        nav {
+            background-color: var(--secondary-color);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        nav a i {
+            margin-left: 0.5rem;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        
+        section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section-header {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .section-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-header h2 i {
+            margin-left: 0.75rem;
+            font-size: 1.5rem;
+        }
+        
+        .scientific-note {
+            background-color: var(--light-accent);
+            padding: 1.5rem;
+            border-right: 4px solid var(--accent-color);
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .scientific-note h4 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .scientific-note h4 i {
+            margin-left: 0.5rem;
+        }
+        
+        .calculation-block {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+        
+        .calculation-block h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .calculation-block h3 i {
+            margin-left: 0.5rem;
+        }
+        
+        .equation-block {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .equation {
+            direction: ltr;
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2rem;
+            margin: 1rem 0;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .step-by-step {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .step-by-step h4 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .step-by-step h4 i {
+            margin-left: 0.5rem;
+        }
+        
+        .calculation-step {
+            border-right: 4px solid var(--accent-color);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .calculation-step h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .calculation-step ul, .calculation-step ol {
+            padding-right: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        .calculation-step li {
+            margin: 0.8rem 0;
+        }
+        
+        .chart-container {
+            margin: 2.5rem 0;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .chart-container h4 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chart-container h4 i {
+            margin-left: 0.5rem;
+        }
+        
+        .interactive-simulation {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .interactive-simulation h4 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .interactive-simulation h4 i {
+            margin-left: 0.5rem;
+        }
+        
+        .parameter-control {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .parameter-control label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .parameter-control input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .parameter-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            cursor: pointer;
+        }
+        
+        .result-display {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .data-table th, .data-table td {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            text-align: right;
+        }
+        
+        .data-table th {
+            background-color: var(--secondary-color);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table tr:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .risk-level {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .risk-high { background-color: #ffebee; color: var(--danger-color); }
+        .risk-medium { background-color: #fff3e0; color: var(--warning-color); }
+        .risk-low { background-color: #e8f5e9; color: var(--success-color); }
+        
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            margin-right: 0.5rem;
+            cursor: help;
+        }
+        
+        .info-tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            right: 50%;
+            margin-right: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .info-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+        
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            background-color: white;
+            border-bottom: 2px solid var(--primary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0 8px 8px 8px;
+            background-color: white;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .comparison-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .comparison-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .comparison-card h4 i {
+            margin-left: 0.5rem;
+        }
+        
+        .comparison-card ul {
+            padding-right: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        .comparison-card li {
+            margin: 0.5rem 0;
+        }
+        
+        .highlight-box {
+            background-color: var(--light-accent);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-right: 4px solid var(--accent-color);
+        }
+        
+        .highlight-box h4 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .back-to-top:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-5px);
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            section {
+                padding: 1.5rem;
+            }
+            
+            .calculation-block {
+                padding: 1.5rem;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-rocket"></i> تحليل علمي شامل لتكوين الصواريخ</h1>
+        <p>ETLAQ Spaceport - مهمة إطلاق 30+ قمراً صناعياً</p>
+        <div class="mission-details">
+            <p>تحليل وحسابات تفصيلية لاختيار التكوين الأمثل للصواريخ</p>
+        </div>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="#overview"><i class="fas fa-info-circle"></i> نظرة عامة</a></li>
+            <li><a href="#rocket-analysis"><i class="fas fa-rocket"></i> تحليل الصواريخ</a></li>
+            <li><a href="#engine-analysis"><i class="fas fa-cogs"></i> تحليل المحركات</a></li>
+            <li><a href="#fuel-analysis"><i class="fas fa-gas-pump"></i> تحليل الوقود</a></li>
+            <li><a href="#risk-analysis"><i class="fas fa-exclamation-triangle"></i> تحليل المخاطر</a></li>
+            <li><a href="#conclusions"><i class="fas fa-clipboard-check"></i> النتائج والتوصيات</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <!-- قسم النظرة العامة -->
+        <section id="overview">
+            <div class="section-header">
+                <h2><i class="fas fa-info-circle"></i> نظرة عامة على المشروع</h2>
+            </div>
+            
+            <div class="scientific-note">
+                <h4><i class="fas fa-tasks"></i> متطلبات المهمة</h4>
+                <ul>
+                    <li>إطلاق أكثر من 30 قمراً صناعياً</li>
+                    <li>مدارات رصدية بين 125 و1000 كيلومتر</li>
+                    <li>نافذة إطلاق: 1 أبريل - 30 سبتمبر</li>
+                    <li>موقع الإطلاق: ميناء ETLAQ في الدقم، عُمان</li>
+                </ul>
+            </div>
+            
+            <div class="scientific-note">
+                <h4><i class="fas fa-bullseye"></i> الأهداف الرئيسية</h4>
+                <ul>
+                    <li>اختيار حجم الصاروخ المناسب (صغير أو كبير)</li>
+                    <li>تحديد نوع المحرك الأمثل</li>
+                    <li>اختيار نوع الوقود المناسب</li>
+                    <li>تحليل المخاطر وإجراءات التخفيف</li>
+                </ul>
+            </div>
+            
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h4><i class="fas fa-rocket"></i> الصاروخ الصغير</h4>
+                    <ul>
+                        <li>الكتلة الجافة: 120 كجم</li>
+                        <li>الكتلة الكلية: 2000 كجم</li>
+                        <li>حمولة الأقمار: 3 أقمار صناعية</li>
+                        <li>موقع الإطلاق: جميع المنصات</li>
+                        <li>زمن التزود بالوقود: 2 ساعة</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card">
+                    <h4><i class="fas fa-rocket"></i> الصاروخ الكبير</h4>
+                    <ul>
+                        <li>الكتلة الجافة: 650 كجم</li>
+                        <li>الكتلة الكلية: 15000 كجم</li>
+                        <li>حمولة الأقمار: 15 قمراً صناعياً</li>
+                        <li>موقع الإطلاق: GL3 فقط</li>
+                        <li>زمن التزود بالوقود: 6 ساعات</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم تحليل الصواريخ -->
+        <section id="rocket-analysis">
+            <div class="section-header">
+                <h2><i class="fas fa-rocket"></i> تحليل الصواريخ</h2>
+            </div>
+            
+            <div class="scientific-note">
+                <h4><i class="fas fa-chart-line"></i> الخلاصة العلمية</h4>
+                <p>بناءً على التحليل الكمي، الصاروخ الكبير هو الخيار الأمثل لهذه المهمة، حيث يوفر:</p>
+                <ul>
+                    <li>تقليل عدد الإطلاقات بنسبة 80% (من 10 إلى 2)</li>
+                    <li>توفير 8 ساعات من وقت العمليات</li>
+                    <li>تقليل مؤشر التعقيد التشغيلي بنسبة 70%</li>
+                </ul>
+            </div>
+
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <div class="tab-button active" data-tab="tab-delta-v">معادلة تسولكوفسكي</div>
+                    <div class="tab-button" data-tab="tab-time">حساب الزمن الكلي</div>
+                    <div class="tab-button" data-tab="tab-simulation">محاكاة تفاعلية</div>
+                </div>
+                
+                <div class="tab-content active" id="tab-delta-v">
+                    <div class="calculation-block">
+                        <h3><i class="fas fa-calculator"></i> حساب تغير السرعة (معادلة تسولكوفسكي)</h3>
+                        <div class="equation-block">
+                            <div class="equation">
+                                \[ \Delta v = I_{sp} \times g_0 \times \ln(\frac{m_0}{m_f}) \]
+                            </div>
+                            
+                            <div class="step-by-step">
+                                <h4><i class="fas fa-tasks"></i> الحل خطوة بخطوة للصاروخ الكبير:</h4>
+                                <div class="calculation-step">
+                                    <p>المعطيات:</p>
+                                    <ul>
+                                        <li>\( I_{sp} = 432.25 \) ثانية (مع LOX & Methane)</li>
+                                        <li>\( g_0 = 9.81 \) م/ث²</li>
+                                        <li>\( m_0 = 15000 \) كجم (الكتلة الكلية)</li>
+                                        <li>\( m_f = 650 \) كجم (الكتلة الجافة)</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="calculation-step">
+                                    <p>الحل:</p>
+                                    <ol>
+                                        <li>حساب نسبة الكتل:
+                                            \[ \frac{m_0}{m_f} = \frac{15000}{650} = 23.08 \]
+                                        </li>
+                                        <li>حساب اللوغاريتم الطبيعي:
+                                            \[ \ln(23.08) = 3.139 \]
+                                        </li>
+                                        <li>الضرب في \( I_{sp} \) و \( g_0 \):
+                                            \[ \Delta v = 432.25 \times 9.81 \times 3.139 \]
+                                            \[ \Delta v = 13,297.7 \text{ م/ث} \]
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-time">
+                    <div class="calculation-block">
+                        <h3><i class="fas fa-clock"></i> حساب الزمن الكلي للعمليات</h3>
+                        <div class="equation-block">
+                            <div class="equation">
+                                \[ T_{total} = N_{launch} \times T_{fuel} \]
+                            </div>
+                            
+                            <div class="step-by-step">
+                                <h4><i class="fas fa-balance-scale"></i> مقارنة بين الصاروخ الصغير والكبير:</h4>
+                                <div class="calculation-step">
+                                    <p>الصاروخ الصغير:</p>
+                                    <ul>
+                                        <li>\( N_{launch} = 10 \) إطلاقات</li>
+                                        <li>\( T_{fuel} = 2 \) ساعة</li>
+                                        <li>الحساب:
+                                            \[ T_{total} = 10 \times 2 = 20 \text{ ساعة} \]
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="calculation-step">
+                                    <p>الصاروخ الكبير:</p>
+                                    <ul>
+                                        <li>\( N_{launch} = 2 \) إطلاق</li>
+                                        <li>\( T_{fuel} = 6 \) ساعات</li>
+                                        <li>الحساب:
+                                            \[ T_{total} = 2 \times 6 = 12 \text{ ساعة} \]
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="calculation-step">
+                                    <p>التوفير في الوقت:</p>
+                                    \[ \Delta T = 20 - 12 = 8 \text{ ساعات} \]
+                                    \[ \text{نسبة التوفير} = \frac{8}{20} \times 100\% = 40\% \]
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-simulation">
+                    <div class="interactive-simulation">
+                        <h4><i class="fas fa-laptop-code"></i> محاكاة تفاعلية لأداء الصاروخ</h4>
+                        <div class="parameter-control">
+                            <label for="payload-mass">كتلة الحمولة (كجم)</label>
+                            <input type="range" id="payload-mass" min="0" max="1000" value="500">
+                            <span id="payload-mass-value">500 كجم</span>
+                        </div>
+                        <div class="parameter-control">
+                            <label for="fuel-mass">كتلة الوقود (كجم)</label>
+                            <input type="range" id="fuel-mass" min="1000" max="15000" value="8000">
+                            <span id="fuel-mass-value">8000 كجم</span>
+                        </div>
+                        <div class="result-display" id="simulation-results">
+                            النتائج ستظهر هنا
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h4><i class="fas fa-chart-bar"></i> مقارنة عدد الإطلاقات</h4>
+                <div id="launches-comparison"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h4><i class="fas fa-chart-pie"></i> كفاءة الكتلة</h4>
+                <div id="mass-efficiency"></div>
+            </div>
+        </section>
+
+        <!-- قسم تحليل المحركات -->
+        <section id="engine-analysis">
+            <div class="section-header">
+                <h2><i class="fas fa-cogs"></i> تحليل المحركات</h2>
+            </div>
+            
+            <div class="scientific-note">
+                <h4><i class="fas fa-chart-line"></i> مقارنة المحركات</h4>
+                <p>محرك Large Workhorse يتفوق في:</p>
+                <ul>
+                    <li>كفاءة الدفع النوعي: 432.25 ثانية مع LOX & Methane</li>
+                    <li>التوازن بين القوة والتحكم</li>
+                    <li>الملاءمة البيئية: 85% مع الوقود المناسب</li>
+                </ul>
+            </div>
+
+            <div class="calculation-block">
+                <h3><i class="fas fa-calculator"></i> حساب قوة الدفع</h3>
+                <div class="equation-block">
+                    <div class="equation">
+                        \[ F = \dot{m} \times v_e + A_e(p_e - p_a) \]
+                    </div>
+                    
+                    <div class="step-by-step">
+                        <h4><i class="fas fa-tasks"></i> الحل خطوة بخطوة لمحرك Large Workhorse:</h4>
+                        <div class="calculation-step">
+                            <p>المعطيات:</p>
+                            <ul>
+                                <li>\( \dot{m} = 150 \) كجم/ث (معدل تدفق الكتلة)</li>
+                                <li>\( v_e = 4240 \) م/ث (سرعة العادم)</li>
+                                <li>\( A_e = 1.2 \) م² (مساحة المخرج)</li>
+                                <li>\( p_e = 101325 \) باسكال (ضغط العادم)</li>
+                                <li>\( p_a = 101325 \) باسكال (الضغط الجوي)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="calculation-step">
+                            <p>الحل:</p>
+                            <ol>
+                                <li>حساب قوة الدفع من تدفق الكتلة:
+                                    \[ F_1 = 150 \times 4240 = 636,000 \text{ نيوتن} \]
+                                </li>
+                                <li>حساب قوة الدفع من فرق الضغط:
+                                    \[ F_2 = 1.2 \times (101325 - 101325) = 0 \text{ نيوتن} \]
+                                </li>
+                                <li>القوة الكلية:
+                                    \[ F_{total} = 636,000 + 0 = 636,000 \text{ نيوتن} \]
+                                    \[ \approx 650 \text{ كيلونيوتن} \]
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h4><i class="fas fa-cog"></i> Large Workhorse</h4>
+                    <ul>
+                        <li>قوة الدفع الرئيسية: 1500 كيلونيوتن</li>
+                        <li>معامل ISP: 0.95</li>
+                        <li>الدفع النوعي الفعال: 432.25 ثانية</li>
+                        <li>إمكانية إعادة التشغيل: لا</li>
+                        <li>مستوى التعقيد: عالي</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card">
+                    <h4><i class="fas fa-cog"></i> Solid Rocket Booster</h4>
+                    <ul>
+                        <li>قوة الدفع الرئيسية: 2000 كيلونيوتن</li>
+                        <li>معامل ISP: 0.80</li>
+                        <li>الدفع النوعي الفعال: 280 ثانية</li>
+                        <li>إمكانية إعادة التشغيل: لا</li>
+                        <li>مستوى التعقيد: منخفض</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h4><i class="fas fa-chart-bar"></i> مقارنة خصائص المحركات</h4>
+                <div id="engine-comparison"></div>
+            </div>
+        </section>
+
+        <!-- قسم تحليل الوقود -->
+        <section id="fuel-analysis">
+            <div class="section-header">
+                <h2><i class="fas fa-gas-pump"></i> تحليل الوقود</h2>
+            </div>
+            
+            <div class="scientific-note">
+                <h4><i class="fas fa-chart-line"></i> مقارنة أنواع الوقود</h4>
+                <p>LOX & Methane هو الخيار الأمثل:</p>
+                <ul>
+                    <li>أعلى دفع نوعي: 455 ثانية</li>
+                    <li>أفضل مؤشر بيئي: 85%</li>
+                    <li>نواتج احتراق نظيفة: CO₂ و H₂O فقط</li>
+                </ul>
+            </div>
+
+            <div class="calculation-block">
+                <h3><i class="fas fa-calculator"></i> حساب كفاءة الكتلة</h3>
+                <div class="equation-block">
+                    <div class="step-by-step">
+                        <h4><i class="fas fa-balance-scale"></i> مقارنة كفاءة الكتلة:</h4>
+                        <div class="calculation-step">
+                            <p>الصاروخ الصغير:</p>
+                            <ul>
+                                <li>الكتلة الجافة = 120 كجم</li>
+                                <li>الكتلة الكلية = 2000 كجم</li>
+                                <li>الحساب:
+                                    \[ \text{كفاءة الكتلة} = \frac{120}{2000} \times 100\% = 0.80\% \]
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="calculation-step">
+                            <p>الصاروخ الكبير:</p>
+                            <ul>
+                                <li>الكتلة الجافة = 650 كجم</li>
+                                <li>الكتلة الكلية = 15000 كجم</li>
+                                <li>الحساب:
+                                    \[ \text{كفاءة الكتلة} = \frac{650}{15000} \times 100\% = 0.40\% \]
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h4><i class="fas fa-flask"></i> LOX & Methane</h4>
+                    <ul>
+                        <li>الدفع النوعي: 455 ثانية</li>
+                        <li>الكثافة: متوسطة (0.42 جم/سم³)</li>
+                        <li>نقطة الغليان: منخفضة جداً (-161°C)</li>
+                        <li>السمية: غير سام</li>
+                        <li>المؤشر البيئي: 85%</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card">
+                    <h4><i class="fas fa-flask"></i> LOX & Propane</h4>
+                    <ul>
+                        <li>الدفع النوعي: 350 ثانية</li>
+                        <li>الكثافة: عالية (0.58 جم/سم³)</li>
+                        <li>نقطة الغليان: منخفضة (-42°C)</li>
+                        <li>السمية: غير سام</li>
+                        <li>المؤشر البيئي: 65%</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card">
+                    <h4><i class="fas fa-flask"></i> UDMH</h4>
+                    <ul>
+                        <li>الدفع النوعي: 330 ثانية</li>
+                        <li>الكثافة: عالية (0.79 جم/سم³)</li>
+                        <li>نقطة الغليان: عالية (63°C)</li>
+                        <li>السمية: عالية السمية</li>
+                        <li>المؤشر البيئي: 30%</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card">
+                    <h4><i class="fas fa-flask"></i> Solid Fuel</h4>
+                    <ul>
+                        <li>الدفع النوعي: 280 ثانية</li>
+                        <li>الكثافة: عالية جداً (1.7 جم/سم³)</li>
+                        <li>نقطة الغليان: غير متوفر</li>
+                        <li>السمية: منخفضة</li>
+                        <li>المؤشر البيئي: 50%</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h4><i class="fas fa-chart-scatter"></i> مقارنة الدفع النوعي والمؤشر البيئي</h4>
+                <div id="fuel-comparison"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h4><i class="fas fa-chart-bar"></i> المؤشر البيئي لأنواع الوقود</h4>
+                <div id="environmental-impact"></div>
+            </div>
+        </section>
+
+        <!-- قسم تحليل المخاطر -->
+        <section id="risk-analysis">
+            <div class="section-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> تحليل المخاطر</h2>
+            </div>
+            
+            <div class="calculation-block">
+                <h3><i class="fas fa-calculator"></i> حساب مؤشر التعقيد التشغيلي</h3>
+                <div class="equation-block">
+                    <div class="equation">
+                        \[ \text{مؤشر التعقيد} = N_{launch} \times \text{مستوى المخاطر} \]
+                    </div>
+                    
+                    <div class="step-by-step">
+                        <h4><i class="fas fa-balance-scale"></i> مقارنة مؤشر التعقيد:</h4>
+                        <div class="calculation-step">
+                            <p>الصاروخ الصغير:</p>
+                            <ul>
+                                <li>\( N_{launch} = 10 \)</li>
+                                <li>مستوى المخاطر = 1 (لكل إطلاق)</li>
+                                <li>الحساب:
+                                    \[ \text{مؤشر التعقيد} = 10 \times 1 = 10 \]
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="calculation-step">
+                            <p>الصاروخ الكبير:</p>
+                            <ul>
+                                <li>\( N_{launch} = 2 \)</li>
+                                <li>مستوى المخاطر = 1.5 (لكل إطلاق)</li>
+                                <li>الحساب:
+                                    \[ \text{مؤشر التعقيد} = 2 \times 1.5 = 3 \]
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="calculation-step">
+                            <p>تقليل التعقيد:</p>
+                            \[ \text{نسبة التقليل} = \frac{10 - 3}{10} \times 100\% = 70\% \]
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-card">
+                <h4><i class="fas fa-exclamation-triangle"></i> المخاطر التشغيلية</h4>
+                <table class="data-table">
+                    <tr>
+                        <th>المخاطر</th>
+                        <th>مستوى الخطورة</th>
+                        <th>التأثير</th>
+                        <th>استراتيجية التخفيف</th>
+                    </tr>
+                    <tr>
+                        <td>الطقس السيئ</td>
+                        <td><span class="risk-level risk-high">عالي</span></td>
+                        <td>تأخير الإطلاق، زيادة الإجهاد البنيوي</td>
+                        <td>مراقبة دقيقة للطقس، نوافذ إطلاق مرنة</td>
+                    </tr>
+                    <tr>
+                        <td>تداخل المجال الجوي</td>
+                        <td><span class="risk-level risk-medium">متوسط</span></td>
+                        <td>إلغاء الإطلاق</td>
+                        <td>تنسيق مع هيئة الطيران المدني العُمانية</td>
+                    </tr>
+                    <tr>
+                        <td>الأثر البيئي</td>
+                        <td><span class="risk-level risk-low">منخفض</span></td>
+                        <td>تلوث محتمل</td>
+                        <td>استخدام LOX & Methane، مراقبة بيئية</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="highlight-box">
+                <h4>ملاحظات هامة حول المخاطر</h4>
+                <p>تتأثر عمليات الإطلاق في الدقم بموسم الخريف (الخريف العُماني) الذي يتميز بـ:</p>
+                <ul>
+                    <li>رياح موسمية قوية</li>
+                    <li>أمطار متقطعة</li>
+                    <li>انخفاض الرؤية</li>
+                </ul>
+                <p>لذلك يفضل تقليل عدد الإطلاقات لتقليل احتمالية التعرض لهذه الظروف.</p>
+            </div>
+        </section>
+
+        <!-- قسم النتائج والتوصيات -->
+        <section id="conclusions">
+            <div class="section-header">
+                <h2><i class="fas fa-clipboard-check"></i> النتائج والتوصيات</h2>
+            </div>
+            
+            <div class="scientific-note">
+                <h4><i class="fas fa-chart-line"></i> النتائج الرئيسية</h4>
+                <ul>
+                    <li>الصاروخ الكبير هو الخيار الأمثل للمهمة</li>
+                    <li>محرك Large Workhorse مع وقود LOX & Methane يوفر أفضل أداء</li>
+                    <li>تقليل التعقيد التشغيلي بنسبة 70%</li>
+                    <li>توفير 8 ساعات من وقت العمليات</li>
+                </ul>
+            </div>
+
+            <div class="scientific-note">
+                <h4><i class="fas fa-lightbulb"></i> التوصيات</h4>
+                <ul>
+                    <li>تنفيذ نظام مراقبة دقيق للطقس</li>
+                    <li>إعداد خطة طوارئ للإطلاقات</li>
+                    <li>التنسيق المسبق مع السلطات المحلية</li>
+                    <li>تطبيق نظام مراقبة بيئية مستمر</li>
+                </ul>
+            </div>
+            
+            <div class="highlight-box">
+                <h4>الخلاصة النهائية</h4>
+                <p>بناءً على التحليل الكمي والنوعي، نوصي باستخدام:</p>
+                <ul>
+                    <li><strong>الصاروخ الكبير</strong> لتقليل عدد الإطلاقات وتبسيط العمليات</li>
+                    <li><strong>محرك Large Workhorse</strong> لتوفير أفضل توازن بين القوة والكفاءة</li>
+                    <li><strong>وقود LOX & Methane</strong> للحصول على أعلى دفع نوعي وأقل تأثير بيئي</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <div class="back-to-top">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <script>
+        // محاكاة أداء الصاروخ
+        function updateSimulation() {
+            const payloadMass = parseFloat(document.getElementById('payload-mass').value);
+            const fuelMass = parseFloat(document.getElementById('fuel-mass').value);
+            
+            // حساب الدفع النوعي الفعال
+            const isp = 432.25; // للمحرك المختار
+            const g0 = 9.81;
+            const m0 = payloadMass + fuelMass;
+            const mf = payloadMass;
+            
+            const deltaV = isp * g0 * Math.log(m0/mf);
+            const massRatio = (m0/mf).toFixed(2);
+            
+            document.getElementById('simulation-results').innerHTML = `
+                <p><strong>Δv = ${deltaV.toFixed(2)} م/ث</strong></p>
+                <p>نسبة الكتلة = ${massRatio}</p>
+                <p>كفاءة الحمولة = ${(payloadMass/m0*100).toFixed(2)}%</p>
+                <p>الكتلة الإجمالية = ${m0} كجم</p>
+            `;
+        }
+        
+        // إعداد المحاكاة
+        document.getElementById('payload-mass').addEventListener('input', function(e) {
+            document.getElementById('payload-mass-value').textContent = `${e.target.value} كجم`;
+            updateSimulation();
+        });
+        
+        document.getElementById('fuel-mass').addEventListener('input', function(e) {
+            document.getElementById('fuel-mass-value').textContent = `${e.target.value} كجم`;
+            updateSimulation();
+        });
+        
+        // تحديث المحاكاة الأولية
+        updateSimulation();
+
+        // مقارنة الإطلاقات
+        const launchesData = {
+            type: 'bar',
+            x: ['صاروخ صغير', 'صاروخ كبير'],
+            y: [10, 2],
+            text: ['10 إطلاقات', 'إطلاقان'],
+            textposition: 'auto',
+            marker: {
+                color: ['#90caf9', '#1565c0']
+            }
+        };
+
+        Plotly.newPlot('launches-comparison', [launchesData], {
+            title: 'مقارنة عدد الإطلاقات المطلوبة',
+            yaxis: {title: 'عدد الإطلاقات'},
+            font: {size: 14}
+        });
+
+        // كفاءة الكتلة
+        const massEfficiencyData = {
+            type: 'bar',
+            x: ['صاروخ صغير', 'صاروخ كبير'],
+            y: [0.80, 0.40],
+            text: ['0.80%', '0.40%'],
+            textposition: 'auto',
+            marker: {
+                color: ['#90caf9', '#1565c0']
+            }
+        };
+
+        Plotly.newPlot('mass-efficiency', [massEfficiencyData], {
+            title: 'كفاءة الكتلة',
+            yaxis: {
+                title: 'نسبة الكفاءة',
+                tickformat: ',.2%'
+            },
+            font: {size: 14}
+        });
+
+        // مقارنة المحركات
+        const engineData = [{
+            type: 'bar',
+            name: 'قوة الدفع (kN)',
+            x: ['Large Workhorse', 'Solid Rocket Booster'],
+            y: [1500, 2000],
+            marker: {color: '#1565c0'}
+        }, {
+            type: 'bar',
+            name: 'الدفع النوعي (ثانية)',
+            x: ['Large Workhorse', 'Solid Rocket Booster'],
+            y: [432.25, 280],
+            marker: {color: '#90caf9'}
+        }];
+
+        Plotly.newPlot('engine-comparison', engineData, {
+            title: 'مقارنة خصائص المحركات',
+            barmode: 'group',
+            font: {size: 14}
+        });
+
+        // مقارنة الوقود
+        const fuelTypes = ['LOX & Methane', 'LOX & Propane', 'UDMH', 'Solid Fuel'];
+        const specificImpulse = [455, 350, 330, 280];
+        const environmentalIndex = [85, 65, 30, 50];
+
+        const fuelData = [{
+            type: 'scatter',
+            mode: 'markers',
+            name: 'أنواع الوقود',
+            x: fuelTypes,
+            y: specificImpulse,
+            marker: {
+                size: environmentalIndex.map(v => v/2),
+                color: environmentalIndex,
+                colorscale: 'Viridis',
+                showscale: true,
+                colorbar: {
+                    title: 'المؤشر البيئي (%)'
+                }
+            },
+            text: environmentalIndex.map(v => `المؤشر البيئي: ${v}%`),
+            hovertemplate: '%{text}<br>الدفع النوعي: %{y} ثانية<extra></extra>'
+        }];
+
+        Plotly.newPlot('fuel-comparison', fuelData, {
+            title: 'مقارنة الدفع النوعي والمؤشر البيئي',
+            yaxis: {title: 'الدفع النوعي (ثانية)'},
+            font: {size: 14}
+        });
+
+        // الأثر البيئي
+        const environmentalData = [{
+            type: 'bar',
+            name: 'المؤشر البيئي',
+            x: fuelTypes,
+            y: environmentalIndex,
+            marker: {
+                color: environmentalIndex,
+                colorscale: 'Viridis'
+            },
+            text: environmentalIndex.map(v => `${v}%`),
+            textposition: 'auto'
+        }];
+
+        Plotly.newPlot('environmental-impact', environmentalData, {
+            title: 'المؤشر البيئي لأنواع الوقود',
+            yaxis: {
+                title: 'المؤشر البيئي (%)',
+                range: [0, 100]
+            },
+            font: {size: 14}
+        });
+        
+        // التبديل بين التبويبات
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                // إزالة الفئة النشطة من جميع الأزرار
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // إزالة الفئة النشطة من جميع المحتويات
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // إضافة الفئة النشطة للزر المحدد
+                button.classList.add('active');
+                
+                // إظهار المحتوى المرتبط
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // زر العودة للأعلى
+        const backToTopButton = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.add('visible');
+            } else {
+                backToTopButton.classList.remove('visible');
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>

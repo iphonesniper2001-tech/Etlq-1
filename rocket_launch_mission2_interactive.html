@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مهمة الإطلاق الثانية - لوحة تفاعلية شاملة</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <script src="../plotly-2.30.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  <script>
+  // ضبط عرض MathJax لضمان محاذاة وتمييز أفضل
+  if (window.MathJax && MathJax.Hub) {
+  MathJax.Hub.Config({
+  tex2jax: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  displayAlign: 'center',
+  "HTML-CSS": { availableFonts: ['TeX'], linebreaks: { automatic: true } },
+  CommonHTML: { linebreaks: { automatic: true } }
+  });
+  MathJax.Hub.Queue(['Typeset', MathJax.Hub]);
+  }
+  </script>
+  <style>
+    :root { --primary:#0d47a1; --secondary:#1976d2; --accent:#01579b; --bg:#f5f5f5; --text:#212121; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:var(--bg); color:var(--text); }
+    header { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:#fff; padding:2rem; text-align:center; }
+    .container { max-width:1300px; }
+    section { background:#fff; border-radius:12px; padding:2rem; margin:2rem 0; box-shadow:0 4px 10px rgba(0,0,0,0.08); }
+    .section-header { border-bottom:2px solid var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; }
+    .control-box { background:#f8f9fa; border:1px solid #e0e0e0; border-radius:8px; padding:1rem; }
+    .chart { width:100%; height:460px; }
+    iframe.scene3d { width:100%; height:560px; border:1px solid #e0e0e0; border-radius:8px; }
+    /* استبدال نمط المعادلات لتفادي وسوم code */
+    .equ { direction:ltr; display:block; background:#fff; border:1px solid #eee; border-radius:8px; padding:1rem; margin:.5rem 0; font-size:1.05rem; }
+    mjx-container { font-size: 115%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-rocket"></i> مهمة الإطلاق الثانية — لوحة تحليلية تفاعلية</h1>
+    <p>عرض الرسوم والمعادلات والمسار ثلاثي الأبعاد مع إمكانية التعديل</p>
+  </header>
+
+  <div class="container">
+    <section id="controls">
+      <div class="section-header">
+        <h2><i class="fas fa-sliders-h"></i> عناصر التحكم</h2>
+      </div>
+      <div class="row g-3 control-box">
+        <div class="col-md-4">
+          <label class="form-label">حد سرعة الرياح (كم/س): <span id="windLabel">20</span></label>
+          <input type="range" min="10" max="35" step="1" value="20" class="form-range" id="windInput" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">حد الغيوم (%): <span id="cloudLabel">35</span></label>
+          <input type="range" min="10" max="60" step="1" value="35" class="form-range" id="cloudInput" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">حد فرصة المطر اليومي (%): <span id="rainLabel">50</span></label>
+          <input type="range" min="0" max="100" step="5" value="50" class="form-range" id="rainInput" />
+        </div>
+      </div>
+    </section>
+
+    <section id="launch-windows">
+      <div class="section-header">
+        <h2><i class="fas fa-calendar-day"></i> نوافذ الإطلاق اليومية (قابلة للتصفية)</h2>
+      </div>
+      <div id="scatterLaunch" class="chart"></div>
+      <p class="text-muted">يتم تلوين النقاط حسب تحقيق القيود: الرياح ≤ الحد، الغيوم ≤ الحد، وفرصة المطر ≤ الحد.</p>
+    </section>
+
+    <section id="cloud-chart">
+      <div class="section-header">
+        <h2><i class="fas fa-cloud"></i> سلوك الغيوم عند ساعات الإطلاق المختارة</h2>
+      </div>
+      <div id="cloudByMonth" class="chart"></div>
+    </section>
+
+    <section id="scene3d">
+      <div class="section-header">
+        <h2><i class="fas fa-cube"></i> مسار الإطلاق ثلاثي الأبعاد</h2>
+      </div>
+      <iframe class="scene3d" src="../launch_scene.html"></iframe>
+      <p class="text-muted">يمكن تدوير/تكبير المشهد داخل الإطار. عند الحاجة سنولّد مسارًا بديلًا داخل الصفحة.</p>
+    </section>
+
+    <section id="equations">
+      <div class="section-header">
+        <h2><i class="fas fa-superscript"></i> المعادلات الرياضية والفيزيائية المستخدمة</h2>
+      </div>
+      <div class="equation-block">
+        <p>معادلة تسولكوفسكي (دفع مثالي):</p>
+        <div class="equ">$$ \\Delta v = v_e \, \\ln\\left(\\frac{m_0}{m_f}\\right), \\quad v_e = I_{sp} \, g_0 $$</div>
+        <p>الضغط الديناميكي أثناء الصعود:</p>
+        <div class="equ">$$ q(t) = \\tfrac{1}{2} \, \\rho(h(t)) \, v(t)^2 $$</div>
+        <p>زاوية انحراف الرياح عند القرب من السطح:</p>
+        <div class="equ">$$ \\theta_{wind} \\approx \\arctan\\left(\\frac{U_{10}}{V_{boost}}\\right) $$</div>
+        <p>معيار التقييم المبسط لساعة الإطلاق:</p>
+        <div class="equ">$$ S(t) = w_1\\,I_{precip}(t) + w_2\\Big(1-\\frac{U_{10}(t)}{U_{th}}\\Big) + w_3\\Big(1-\\frac{C(t)}{C_{th}}\\Big) $$</div>
+      </div>
+    </section>
+
+    <!-- قسم حسابات المسار المداري (STUVA وحفظ الطاقة) -->
+    <section id="orbital-computation">
+      <div class="section-header">
+        <h2><i class="fas fa-satellite"></i> حسابات المسار المداري — STUVA وحفظ الطاقة</h2>
+      </div>
+      <p>نستخدم إطارًا تحليليًا مبسطًا يجمع بين مراحل الصعود المعيارية (STUVA) وحفظ الطاقة الميكانيكية للتحقق من الوصول إلى المدار المنخفض:</p>
+      <ul>
+        <li>نمذجة الدفع والكتلة: <span class="equ">$$ \\Delta v = I_{sp} g_0 \\ln\\!\\left(\\frac{m_0}{m_f}\\right) $$</span></li>
+        <li>حفظ الطاقة التقريبي: <span class="equ">$$ E = K + U = \\tfrac{1}{2} m v^2 - \\frac{GMm}{R_e+h} $$</span> مع التحقق من اقتراب السرعة من المدار الدائري.</li>
+        <li>الجر والضغط الديناميكي: <span class="equ">$$ q = \\tfrac{1}{2} \\rho v^2 $$</span> لضبط أقصى نقطة ضغط (Max-Q) أثناء الصعود.</li>
+        <li>توثيق مراحل التوجيه والزمن: نعتمد ملخص الحسابات من الملف <code>launch_scene_summary.json</code> (مثل سرعة المدار الدائري ≈ <strong>7.62 كم/ث</strong>).</li>
+      </ul>
+    </section>
+
+    <!-- قسم الرسم الثنائي لمسار الرحلة -->
+    <section id="trajectory-2d">
+      <div class="section-header">
+        <h2><i class="fas fa-route"></i> مسار الرحلة (رسم ثنائي الأبعاد)</h2>
+      </div>
+      <div id="plot2dMission" class="chart"></div>
+      <p class="text-muted">يُحمّل المسار من <code>launch_scene_series.json</code>. يمكن اعتباره تمثيلًا معياريًا لمسار الصعود لكل يوم، فيما تختلف نافذة الإطلاق حسب الطقس.</p>
+    </section>
+
+    <!-- قسم دراسة ما قبل الإطلاق (طقس/مجال جوي/أجسام مدارية) -->
+    <section id="prelaunch-studies">
+      <div class="section-header">
+        <h2><i class="fas fa-cloud-sun"></i> دراسة ما قبل الإطلاق</h2>
+      </div>
+      <ul>
+        <li>الطقس: يعتمد اختيار الساعة على CSV <code>duqm_apr_sep_2025_optimal_launch_windows.csv</code> مع قيود الرياح/الغيوم/المطر.</li>
+        <li>المجال الجوي: يتم التأكد من خلو المسار من قيود الحركة الجوية المحلية.</li>
+        <li>الأجسام المدارية: تُفحص حالات التقارب من <code>conjunction_assessments.csv</code> قبل الإطلاق لتقليل المخاطر.</li>
+      </ul>
+    </section>
+
+    <!-- قسم متانة الحسابات الرياضية -->
+    <section id="robust-math">
+      <div class="section-header">
+        <h2><i class="fas fa-shield-alt"></i> متانة الحسابات الرياضية</h2>
+      </div>
+      <ul>
+        <li>التحقق المتقاطع بين المعادلات والتحليل العددي (JSON/CSV) لضمان الاتساق.</li>
+        <li>حساسية القيود المناخية: تعديل المنزلقات يُظهر أثرها على نافذة الإطلاق مباشرة.</li>
+        <li>إتاحة 3D و2D للمسار يسهل اكتشاف التناقضات بصريًا.</li>
+      </ul>
+    </section>
+<script>
+// تحميل CSV من نفس المجلد
+const CSV_LAUNCH = 'duqm_apr_sep_2025_optimal_launch_windows.csv';
+let launchData = [];
+
+function toHour(hhmm){ const [h,m] = hhmm.split(':').map(Number); return h + (m||0)/60; }
+function monthStr(d){ const x = new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'); }
+
+function updateLabels(){
+  document.getElementById('windLabel').textContent = document.getElementById('windInput').value;
+  document.getElementById('cloudLabel').textContent = document.getElementById('cloudInput').value;
+  document.getElementById('rainLabel').textContent = document.getElementById('rainInput').value;
+}
+
+function feasible(rec, wth, cth, rth){
+  const okW = Number(rec.Wind_Speed_kmh) <= wth;
+  const okC = Number(rec.Cloud_Cover_Perc) <= cth;
+  const okR = Number(rec.Rain_Chance_Perc_Day||0) <= rth; // يومي
+  return okW && okC && okR;
+}
+
+function drawScatter(){
+  const wth = Number(document.getElementById('windInput').value);
+  const cth = Number(document.getElementById('cloudInput').value);
+  const rth = Number(document.getElementById('rainInput').value);
+  const x = launchData.map(r=>r.Date);
+  const y = launchData.map(r=>toHour(r.Optimal_Launch_Time));
+  const text = launchData.map(r=>`رياح: ${r.Wind_Speed_kmh} كم/س\nغيوم: ${r.Cloud_Cover_Perc}%\nمطر-يومي: ${r.Rain_Chance_Perc_Day}%\n${r.Notes}`);
+  const okMask = launchData.map(r=>feasible(r,wth,cth,rth));
+  const colors = okMask.map(v=> v? '#2e7d32' : '#c62828');
+  const sizes = okMask.map(v=> v? 9 : 7);
+  Plotly.newPlot('scatterLaunch', [{
+    x, y, mode:'markers', type:'scatter', marker:{color:colors, size:sizes}, text, hovertemplate:'%{text}<br>الساعة: %{y:.2f}'
+  }], {
+    title:'نوافذ الإطلاق المختارة — اللون يعكس تحقيق القيود', xaxis:{title:'التاريخ'}, yaxis:{title:'الساعة (0–24)', range:[5,20]}, margin:{t:40}
+  }, {responsive:true});
+}
+
+function drawCloudByMonth(){
+  const byM = {};
+  launchData.forEach(r=>{ const m = monthStr(r.Date); byM[m] = byM[m]||[]; byM[m].push(Number(r.Cloud_Cover_Perc)); });
+  const months = Object.keys(byM).sort();
+  const avg = months.map(m=> byM[m].reduce((a,b)=>a+b,0)/byM[m].length);
+  Plotly.newPlot('cloudByMonth', [
+    {x:months, y:avg, type:'bar', marker:{color:'#1976d2'}}
+  ], { title:'متوسط الغيوم عند ساعات الإطلاق لكل شهر', xaxis:{title:'الشهر'}, yaxis:{title:'% غيوم'}, margin:{t:40} }, {responsive:true});
+}
+
+// إضافة دالة رسم المسار ثنائي الأبعاد داخل سكربت الصفحة
+async function draw2Dmission(){
+  try{
+    const res = await fetch('../launch_scene_series.json');
+    if(!res.ok) throw new Error('series not found');
+    const series = await res.json();
+    const trace = {
+      x: series.downrange_km,
+      y: series.altitude_km,
+      mode: 'lines',
+      line: { color: '#1f77b4', width: 3 },
+      name: 'المسار'
+    };
+    const layout = {
+      title: 'الارتفاع مقابل المسافة الأفقية (رسم معياري)',
+      xaxis: { title: 'أفقي (كم)' },
+      yaxis: { title: 'ارتفاع (كم)' },
+      margin: { l: 50, r: 10, t: 40, b: 40 }
+    };
+    Plotly.newPlot('plot2dMission', [trace], layout, {displaylogo:false});
+  }catch(err){
+    document.getElementById('plot2dMission').innerHTML = '<div class="alert alert-warning">تعذّر تحميل رسم 2D: '+err.message+'</div>';
+  }
+}
+
+// بديل محلي لـ PapaParse عند عدم توفر الإنترنت
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines[0].split(',');
+  return lines.slice(1).map(line=>{
+    const cols = line.split(',');
+    const obj = {};
+    headers.forEach((h,i)=> obj[h] = cols[i]);
+    return obj;
+  });
+}
+
+function loadLaunchCSV(){
+  fetch(CSV_LAUNCH)
+    .then(r=>{ if(!r.ok) throw new Error('CSV not found'); return r.text(); })
+    .then(text=>{
+      const rows = parseCSV(text);
+      rows.forEach(r=>{
+        r.Wind_Speed_kmh = Number(r.Wind_Speed_kmh);
+        r.Cloud_Cover_Perc = Number(r.Cloud_Cover_Perc);
+        r.Rain_Chance_Perc_Day = Number(r.Rain_Chance_Perc_Day||0);
+      });
+      launchData = rows.filter(r=> r.Date && r.Optimal_Launch_Time);
+      updateLabels();
+      drawScatter();
+      drawCloudByMonth();
+      draw2Dmission();
+    })
+    .catch(err=>{
+      const el = document.getElementById('scatterLaunch');
+      el.innerHTML = '<div class="alert alert-danger">تعذّر تحميل CSV: '+err.message+'</div>';
+    });
+}
+
+['windInput','cloudInput','rainInput'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{ updateLabels(); drawScatter(); });
+});
+
+window.addEventListener('DOMContentLoaded', loadLaunchCSV);
+</script>
+</body>
+</html>
